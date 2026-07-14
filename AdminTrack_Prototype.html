@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AdminTrack — Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1A2333;
+    --ink-soft:#3A4355;
+    --paper:#F6F4EF;
+    --card:#FFFFFF;
+    --line:#E4E0D4;
+    --line-soft:#EDEAE0;
+    --muted:#736C5E;
+    --accent:#2C5C7C;
+    --accent-deep:#1E4258;
+    --accent-tint:#E7EFF3;
+    --amber:#B9791C;
+    --amber-bg:#FAF0DA;
+    --red:#A23A2C;
+    --red-bg:#F7E7E3;
+    --green:#3D7A56;
+    --green-bg:#E6F1EA;
+    --radius:12px;
+    --shadow:0 1px 2px rgba(26,35,51,.04), 0 6px 20px -8px rgba(26,35,51,.10);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    background-image:
+      radial-gradient(circle at 100% 0%, rgba(44,92,124,.05), transparent 45%);
+    color:var(--ink);
+    font-family:'IBM Plex Sans',system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3{font-family:'Fraunces',serif; font-weight:600; letter-spacing:-0.01em; margin:0; color:var(--ink);}
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  .app{display:flex; min-height:100vh;}
+
+  /* ---------------------------------- SIDEBAR ---------------------------------- */
+  .sidebar{
+    width:236px; background:var(--ink); color:#fff; flex-shrink:0;
+    display:flex; flex-direction:column; padding:26px 18px;
+  }
+  .brand{display:flex; align-items:center; gap:11px; padding:0 4px 30px 4px;}
+  .seal{
+    width:34px;height:34px;border-radius:50%;
+    border:1.5px solid rgba(255,255,255,.35);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Fraunces',serif;font-weight:600;font-size:14px; letter-spacing:.02em;
+    flex-shrink:0;
+  }
+  .brand-text{line-height:1.15;}
+  .brand-name{font-family:'Fraunces',serif; font-size:18px; font-weight:600;}
+  .brand-tag{font-size:10.5px; color:#8B94A6; text-transform:uppercase; letter-spacing:.09em; margin-top:1px;}
+
+  .nav-section-label{font-size:10.5px; text-transform:uppercase; letter-spacing:.09em; color:#7A8296; margin:20px 6px 9px 6px; font-weight:600;}
+  .nav-item{
+    display:flex; align-items:center; gap:11px; padding:10px 12px; border-radius:8px;
+    color:#C4CADA; text-decoration:none; font-size:13.5px; cursor:pointer; margin-bottom:2px;
+    transition:background .15s ease, color .15s ease; font-weight:500;
+  }
+  .nav-item svg{opacity:.85; flex-shrink:0;}
+  .nav-item:hover{background:rgba(255,255,255,.06); color:#fff;}
+  .nav-item.active{background:rgba(255,255,255,.13); color:#fff;}
+  .nav-item.active svg{opacity:1;}
+
+  .sidebar-foot{
+    margin-top:auto; padding-top:16px; border-top:1px solid rgba(255,255,255,.10);
+    font-size:11.5px; color:#7A8296; line-height:1.5;
+  }
+
+  /* ---------------------------------- MAIN ---------------------------------- */
+  .main{flex:1; display:flex; flex-direction:column; min-width:0;}
+  .topbar{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:22px 36px; border-bottom:1px solid var(--line); background:var(--card);
+  }
+  .topbar h1{font-size:23px;}
+  .topbar-sub{color:var(--muted); font-size:13px; margin-top:3px;}
+  .user-chip{display:flex; align-items:center; gap:10px; font-size:13px; color:var(--ink-soft);}
+  .avatar{
+    width:32px;height:32px;border-radius:50%;background:var(--accent);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;
+    font-family:'Fraunces',serif;
+  }
+
+  .view{display:none; padding:32px 36px; max-width:940px;}
+  .view.active{display:block; animation:fade .25s ease;}
+  @keyframes fade{ from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:translateY(0);} }
+
+  /* ---------------------------------- FORM ELEMENTS ---------------------------------- */
+  .btn{
+    background:var(--accent); color:#fff; border:none; padding:11px 18px; border-radius:8px;
+    font-size:13.5px; font-weight:600; cursor:pointer; font-family:'IBM Plex Sans',sans-serif;
+    transition:background .15s ease, transform .1s ease; letter-spacing:.01em;
+  }
+  .btn:hover{background:var(--accent-deep);}
+  .btn:active{transform:scale(.98);}
+  .btn.secondary{background:transparent; color:var(--ink); border:1px solid var(--line);}
+  .btn.secondary:hover{background:var(--line-soft);}
+  .btn.danger{background:var(--red);}
+  .btn.danger:hover{background:#8A2F24;}
+  .btn.block{width:100%;}
+
+  label{display:block; font-size:12.5px; font-weight:600; margin-bottom:7px; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.04em;}
+  input, select{
+    width:100%; padding:11px 13px; margin-bottom:18px; border:1px solid var(--line);
+    border-radius:8px; font-size:14px; font-family:'IBM Plex Sans',sans-serif; background:#fff; color:var(--ink);
+  }
+  input:focus, select:focus{outline:2px solid var(--accent); outline-offset:1px; border-color:var(--accent);}
+  input::placeholder{color:#A9A493;}
+
+  /* ---------------------------------- CARDS ---------------------------------- */
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    padding:22px; margin-bottom:14px; box-shadow:var(--shadow);
+  }
+  .dossier-card{position:relative; padding-left:26px; overflow:hidden;}
+  .dossier-card::before{
+    content:''; position:absolute; left:0; top:0; bottom:0; width:5px;
+  }
+  .dossier-card.tag-ok::before{background:var(--green);}
+  .dossier-card.tag-proche::before{background:var(--amber);}
+  .dossier-card.tag-depasse::before{background:var(--red);}
+
+  .dossier-row{display:flex; justify-content:space-between; align-items:flex-start; gap:18px;}
+  .dossier-ref{font-size:11px; color:var(--muted); letter-spacing:.03em; margin-bottom:5px;}
+  .dossier-title{font-size:16.5px; font-weight:600; color:var(--ink); cursor:pointer; font-family:'Fraunces',serif;}
+  .dossier-title:hover{color:var(--accent);}
+  .dossier-meta{color:var(--muted); font-size:13px; margin-top:6px; display:flex; align-items:center; gap:6px;}
+
+  /* ---- stamp badges : signature element, style tampon administratif ---- */
+  .stamp{
+    display:inline-flex; align-items:center; justify-content:center; gap:5px;
+    padding:6px 13px; border-radius:20px; font-size:11px; font-weight:600;
+    text-transform:uppercase; letter-spacing:.06em; white-space:nowrap;
+    border:1.5px solid; transform:rotate(-2deg); font-family:'IBM Plex Mono',monospace;
+  }
+  .stamp.ok{color:var(--green); border-color:var(--green); background:var(--green-bg);}
+  .stamp.proche{color:var(--amber); border-color:var(--amber); background:var(--amber-bg);}
+  .stamp.depasse{color:var(--red); border-color:var(--red); background:var(--red-bg);}
+
+  .empty{text-align:center; padding:70px 20px; color:var(--muted);}
+  .empty svg{margin-bottom:14px; opacity:.4;}
+  .empty-title{font-family:'Fraunces',serif; font-size:17px; color:var(--ink); margin-bottom:6px; font-weight:600;}
+
+  .stats-row{display:flex; gap:16px; margin-bottom:26px;}
+  .stat{flex:1; background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:18px 20px; box-shadow:var(--shadow);}
+  .stat-num{font-family:'Fraunces',serif; font-size:32px; font-weight:600; color:var(--ink);}
+  .stat-label{font-size:11.5px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; margin-top:3px; font-weight:500;}
+  .stat.warn .stat-num{color:var(--red);}
+
+  .alert-banner{
+    display:flex; gap:13px; align-items:flex-start; padding:16px 18px; border-radius:var(--radius);
+    background:var(--red-bg); border:1px solid #E7C4BC; margin-bottom:24px; font-size:13.5px; color:var(--ink-soft);
+  }
+  .alert-banner strong{color:var(--red); font-weight:600;}
+  .alert-icon{width:20px;height:20px;flex-shrink:0; margin-top:1px;}
+
+  .back-link{
+    display:inline-flex; align-items:center; gap:6px; color:var(--muted); font-size:13px;
+    text-decoration:none; margin-bottom:18px; cursor:pointer; font-weight:500;
+  }
+  .back-link:hover{color:var(--accent);}
+
+  .kv{display:flex; padding:12px 0; border-bottom:1px solid var(--line-soft); font-size:14px;}
+  .kv:last-child{border-bottom:none;}
+  .kv-k{width:190px; color:var(--muted); font-size:12.5px; text-transform:uppercase; letter-spacing:.04em; padding-top:2px;}
+  .kv-v{font-weight:500; color:var(--ink);}
+
+  .doc-item{display:flex; align-items:center; gap:11px; padding:11px 0; border-bottom:1px solid var(--line-soft); font-size:13.5px;}
+  .doc-item:last-child{border-bottom:none;}
+  .doc-icon{
+    width:34px;height:34px;border-radius:7px;background:var(--accent-tint);color:var(--accent);
+    display:flex;align-items:center;justify-content:center; flex-shrink:0;
+  }
+
+  .section-title{font-size:14px; font-weight:600; margin-bottom:14px; color:var(--ink); font-family:'Fraunces',serif;}
+
+  .prototype-tag{
+    position:fixed; bottom:18px; right:18px; background:var(--ink); color:#EDEAE0; font-size:11px;
+    padding:7px 14px; border-radius:20px; opacity:.88; font-family:'IBM Plex Mono',monospace;
+    box-shadow:var(--shadow); letter-spacing:.02em;
+  }
+
+  /* ---- Login screen ---- */
+  .login-wrap{
+    min-height:100vh; display:flex; align-items:center; justify-content:center;
+    background:var(--paper);
+    background-image: radial-gradient(circle at 15% 20%, rgba(44,92,124,.06), transparent 40%),
+                       radial-gradient(circle at 85% 80%, rgba(185,121,28,.05), transparent 40%);
+  }
+  .login-card{width:380px; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:36px 32px; box-shadow:var(--shadow);}
+  .login-seal{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line); display:flex; align-items:center; justify-content:center; font-family:'Fraunces',serif; font-weight:600; color:var(--accent); margin-bottom:18px;}
+  .login-title{font-size:21px; margin-bottom:5px;}
+  .login-sub{color:var(--muted); font-size:13px; margin-bottom:24px;}
+  .toggle-mode{text-align:center; margin-top:14px; font-size:13px; color:var(--muted);}
+  .toggle-mode a{color:var(--accent); cursor:pointer; font-weight:600; text-decoration:none;}
+  .toggle-mode a:hover{text-decoration:underline;}
+
+  @media (max-width:760px){
+    .app{flex-direction:column;}
+    .sidebar{width:100%; flex-direction:row; align-items:center; overflow-x:auto; padding:14px 16px;}
+    .brand{padding:0 16px 0 0;}
+    .nav-section-label{display:none;}
+    .sidebar-foot{display:none;}
+    .stats-row{flex-direction:column;}
+    .view{padding:22px 18px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ===================== LOGIN SCREEN ===================== -->
+<div class="login-wrap" id="login-screen">
+  <div class="login-card">
+    <div class="login-seal">AT</div>
+    <div class="login-title" id="login-title">Connexion</div>
+    <div class="login-sub">Suivez vos démarches administratives en un seul endroit.</div>
+
+    <div id="login-nom-wrap" style="display:none;">
+      <label for="l-nom">Nom complet</label>
+      <input id="l-nom" placeholder="Aya [Nom de famille]">
+    </div>
+    <label for="l-email">Email</label>
+    <input id="l-email" type="email" placeholder="aya&#64;exemple.fr" value="aya&#64;exemple.fr">
+    <label for="l-pass">Mot de passe</label>
+    <input id="l-pass" type="password" placeholder="••••••••" value="••••••••">
+
+    <button class="btn block" id="login-btn" onclick="doLogin()">Se connecter</button>
+
+    <div class="toggle-mode">
+      <span id="toggle-text">Pas encore de compte ?</span>
+      <a onclick="toggleLoginMode()" id="toggle-link">S'inscrire</a>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== APP ===================== -->
+<div class="app" id="app-screen" style="display:none;">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="brand">
+      <div class="seal">AT</div>
+      <div class="brand-text">
+        <div class="brand-name">AdminTrack</div>
+        <div class="brand-tag">Suivi de démarches</div>
+      </div>
+    </div>
+
+    <div class="nav-section-label">Espace usager</div>
+    <div class="nav-item active" data-view="dashboard" onclick="goTo('dashboard', this)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+      Tableau de bord
+    </div>
+    <div class="nav-item" data-view="form" onclick="goTo('form', this)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+      Nouveau dossier
+    </div>
+
+    <div class="nav-section-label">Administration</div>
+    <div class="nav-item" data-view="admin" onclick="goTo('admin', this)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      Types de démarches
+    </div>
+
+    <div class="sidebar-foot">Session démo — données fictives en mémoire, aucune connexion à un serveur réel.</div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div>
+        <h1 id="topbar-title">Tableau de bord</h1>
+        <div class="topbar-sub" id="topbar-sub">Vue d'ensemble de vos démarches en cours</div>
+      </div>
+      <div class="user-chip">
+        <div class="avatar">A</div>
+        <span id="topbar-email">aya&#64;exemple.fr</span>
+      </div>
+    </div>
+
+    <!-- ===== DASHBOARD ===== -->
+    <div class="view active" id="view-dashboard">
+      <div class="alert-banner">
+        <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="#A23A2C" stroke-width="2"><path d="M12 9v4M12 17h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/></svg>
+        <div><strong>1 échéance dépassée.</strong> Le dossier « Renouvellement titre de séjour » a dépassé le délai légal de réponse de la préfecture. Un courrier de relance peut être généré.</div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat"><div class="stat-num">3</div><div class="stat-label">Dossiers actifs</div></div>
+        <div class="stat warn"><div class="stat-num">1</div><div class="stat-label">Échéance dépassée</div></div>
+        <div class="stat"><div class="stat-num">1</div><div class="stat-label">Échéance sous 7 jours</div></div>
+      </div>
+
+      <div class="section-title">Vos dossiers</div>
+      <div id="dossier-list"></div>
+    </div>
+
+    <!-- ===== FORM ===== -->
+    <div class="view" id="view-form">
+      <a class="back-link" onclick="goTo('dashboard')">← Retour au tableau de bord</a>
+      <div class="card" style="max-width:480px;">
+        <div class="section-title">Informations du dossier</div>
+        <label for="f-titre">Titre du dossier</label>
+        <input id="f-titre" placeholder="Ex. Renouvellement titre de séjour 2026">
+
+        <label for="f-type">Type de démarche</label>
+        <select id="f-type">
+          <option value="">-- Choisir --</option>
+          <option data-delai="120" data-org="Préfecture">Renouvellement de titre de séjour</option>
+          <option data-delai="60" data-org="Consulat">Renouvellement de passeport (consulat)</option>
+          <option data-delai="30" data-org="CAF">Dossier CAF — demande de prestation</option>
+          <option data-delai="15" data-org="France Travail">Inscription France Travail</option>
+        </select>
+
+        <button class="btn" onclick="creerDossier()">Créer le dossier</button>
+      </div>
+    </div>
+
+    <!-- ===== DETAIL ===== -->
+    <div class="view" id="view-detail">
+      <a class="back-link" onclick="goTo('dashboard')">← Retour au tableau de bord</a>
+      <div class="card">
+        <div class="dossier-ref mono" id="d-ref">RÉF. —</div>
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:16px;">
+          <h3 id="d-titre">—</h3>
+          <span class="stamp" id="d-badge">—</span>
+        </div>
+        <div style="margin-top:14px;">
+          <div class="kv"><div class="kv-k">Type de démarche</div><div class="kv-v" id="d-type">—</div></div>
+          <div class="kv"><div class="kv-k">Organisme</div><div class="kv-v" id="d-org">—</div></div>
+          <div class="kv"><div class="kv-k">Date de création</div><div class="kv-v" id="d-created">—</div></div>
+          <div class="kv"><div class="kv-k">Échéance légale</div><div class="kv-v" id="d-echeance">—</div></div>
+        </div>
+        <button class="btn danger" id="d-courrier-btn" style="margin-top:18px; display:none;" onclick="genererCourrier()">Générer un courrier de relance</button>
+      </div>
+
+      <div class="card">
+        <div class="section-title">Justificatifs</div>
+        <div id="d-docs"></div>
+      </div>
+    </div>
+
+    <!-- ===== ADMIN ===== -->
+    <div class="view" id="view-admin">
+      <div class="card" style="max-width:520px;">
+        <div class="section-title">Ajouter un type de démarche</div>
+        <label for="a-nom">Nom</label>
+        <input id="a-nom" placeholder="Ex. Renouvellement carte grise">
+        <label for="a-org">Organisme</label>
+        <input id="a-org" placeholder="Ex. ANTS">
+        <label for="a-delai">Délai légal (jours)</label>
+        <input id="a-delai" type="number" placeholder="30">
+        <button class="btn" onclick="ajouterType()">Ajouter</button>
+      </div>
+      <div class="section-title">Types existants</div>
+      <div id="admin-list"></div>
+    </div>
+  </div>
+</div>
+
+<div class="prototype-tag">PROTOTYPE · DONNÉES LOCALES</div>
+
+<script>
+  // ---- Données fictives en mémoire (aucun backend, aucun stockage persistant) ----
+  let dossiers = [
+    { id:1, ref:'DT-2026-00142', titre:'Renouvellement titre de séjour', type:'Renouvellement de titre de séjour', org:'Préfecture', created:'12/02/2026', echeance:'12/06/2026', statut:'depasse', docs:['Récépissé.pdf','Justificatif de domicile.pdf'] },
+    { id:2, ref:'DT-2026-00198', titre:'Passeport consulaire', type:'Renouvellement de passeport (consulat)', org:'Consulat', created:'01/06/2026', echeance:'31/07/2026', statut:'proche', docs:['Photo identité.jpg'] },
+    { id:3, ref:'DT-2026-00231', titre:'Dossier CAF logement', type:'Dossier CAF — demande de prestation', org:'CAF', created:'20/06/2026', echeance:'20/07/2026', statut:'ok', docs:['Attestation de loyer.pdf','RIB.pdf'] },
+  ];
+  let types = [
+    { nom:'Renouvellement de titre de séjour', org:'Préfecture', delai:120 },
+    { nom:'Renouvellement de passeport (consulat)', org:'Consulat', delai:60 },
+    { nom:'Dossier CAF — demande de prestation', org:'CAF', delai:30 },
+    { nom:'Inscription France Travail', org:'France Travail', delai:15 },
+  ];
+  let nextId = 4;
+  let nextRef = 232;
+  let registerMode = false;
+
+  function toggleLoginMode(){
+    registerMode = !registerMode;
+    document.getElementById('login-nom-wrap').style.display = registerMode ? 'block' : 'none';
+    document.getElementById('login-title').textContent = registerMode ? 'Créer un compte' : 'Connexion';
+    document.getElementById('login-btn').textContent = registerMode ? "S'inscrire" : 'Se connecter';
+    document.getElementById('toggle-text').textContent = registerMode ? 'Déjà un compte ?' : 'Pas encore de compte ?';
+    document.getElementById('toggle-link').textContent = registerMode ? 'Se connecter' : "S'inscrire";
+  }
+
+  function doLogin(){
+    const email = document.getElementById('l-email').value || 'aya@exemple.fr';
+    document.getElementById('topbar-email').textContent = email;
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('app-screen').style.display = 'flex';
+    renderDashboard();
+  }
+
+  const titles = {
+    dashboard: ['Tableau de bord', "Vue d'ensemble de vos démarches en cours"],
+    form: ['Nouveau dossier', 'Créer une démarche à suivre'],
+    detail: ['Détail du dossier', 'Suivi, justificatifs et échéance'],
+    admin: ['Types de démarches', 'Paramétrage des délais légaux de référence'],
+  };
+
+  function goTo(view, el){
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById('view-' + view).classList.add('active');
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    if (el) el.classList.add('active');
+    else {
+      const match = document.querySelector('.nav-item[data-view="' + (view === 'detail' ? 'dashboard' : view) + '"]');
+      if (match) match.classList.add('active');
+    }
+    const t = titles[view] || titles.dashboard;
+    document.getElementById('topbar-title').textContent = t[0];
+    document.getElementById('topbar-sub').textContent = t[1];
+    if (view === 'dashboard') renderDashboard();
+    if (view === 'admin') renderAdmin();
+  }
+
+  function badgeInfo(statut){
+    if (statut === 'depasse') return { cls:'depasse', label:'Dépassé' };
+    if (statut === 'proche') return { cls:'proche', label:'Bientôt échu' };
+    return { cls:'ok', label:'À jour' };
+  }
+
+  function renderDashboard(){
+    const list = document.getElementById('dossier-list');
+    list.innerHTML = '';
+    if (dossiers.length === 0){
+      list.innerHTML = `<div class="empty">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></svg>
+        <div class="empty-title">Aucun dossier pour le moment</div>
+        Créez votre premier dossier pour commencer le suivi.
+      </div>`;
+      return;
+    }
+    dossiers.forEach(d => {
+      const b = badgeInfo(d.statut);
+      const row = document.createElement('div');
+      row.className = 'card dossier-card tag-' + b.cls;
+      row.innerHTML = `
+        <div class="dossier-row">
+          <div>
+            <div class="dossier-ref mono">RÉF. ${d.ref}</div>
+            <div class="dossier-title" onclick="openDetail(${d.id})">${d.titre}</div>
+            <div class="dossier-meta">${d.type} · ${d.org}</div>
+            <div class="dossier-meta">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+              Échéance : ${d.echeance}
+            </div>
+          </div>
+          <span class="stamp ${b.cls}">${b.label}</span>
+        </div>`;
+      list.appendChild(row);
+    });
+  }
+
+  function openDetail(id){
+    const d = dossiers.find(x => x.id === id);
+    if (!d) return;
+    document.getElementById('d-ref').textContent = 'RÉF. ' + d.ref;
+    document.getElementById('d-titre').textContent = d.titre;
+    const b = badgeInfo(d.statut);
+    const badgeEl = document.getElementById('d-badge');
+    badgeEl.textContent = b.label;
+    badgeEl.className = 'stamp ' + b.cls;
+    document.getElementById('d-type').textContent = d.type;
+    document.getElementById('d-org').textContent = d.org;
+    document.getElementById('d-created').textContent = d.created;
+    document.getElementById('d-echeance').textContent = d.echeance;
+    document.getElementById('d-courrier-btn').style.display = d.statut === 'depasse' ? 'inline-block' : 'none';
+
+    const docsEl = document.getElementById('d-docs');
+    docsEl.innerHTML = d.docs.length
+      ? d.docs.map(name => `<div class="doc-item"><div class="doc-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+        </div>${name}</div>`).join('')
+      : '<div class="empty" style="padding:24px;">Aucun justificatif ajouté.</div>';
+
+    goTo('detail');
+  }
+
+  function creerDossier(){
+    const titre = document.getElementById('f-titre').value.trim();
+    const sel = document.getElementById('f-type');
+    const opt = sel.options[sel.selectedIndex];
+    if (!titre || !sel.value){
+      alert('Merci de renseigner un titre et un type de démarche.');
+      return;
+    }
+    const delai = parseInt(opt.dataset.delai, 10);
+    const today = new Date();
+    const echeanceDate = new Date(today.getTime() + delai * 86400000);
+    dossiers.unshift({
+      id: nextId++,
+      ref: 'DT-2026-' + String(nextRef++).padStart(5, '0'),
+      titre,
+      type: opt.textContent,
+      org: opt.dataset.org,
+      created: today.toLocaleDateString('fr-FR'),
+      echeance: echeanceDate.toLocaleDateString('fr-FR'),
+      statut: 'ok',
+      docs: [],
+    });
+    document.getElementById('f-titre').value = '';
+    sel.selectedIndex = 0;
+    goTo('dashboard');
+  }
+
+  function genererCourrier(){
+    alert("Dans la version réelle : génération d'un courrier de relance pré-rempli avec les informations du dossier, à télécharger en PDF.");
+  }
+
+  function renderAdmin(){
+    const list = document.getElementById('admin-list');
+    list.innerHTML = types.map(t => `
+      <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <strong style="font-family:'Fraunces',serif;">${t.nom}</strong>
+          <div class="dossier-meta">${t.org}</div>
+        </div>
+        <span class="stamp ok">${t.delai} jours</span>
+      </div>`).join('');
+  }
+
+  function ajouterType(){
+    const nom = document.getElementById('a-nom').value.trim();
+    const org = document.getElementById('a-org').value.trim();
+    const delai = parseInt(document.getElementById('a-delai').value, 10);
+    if (!nom || !delai){
+      alert('Merci de renseigner au moins le nom et le délai légal.');
+      return;
+    }
+    types.unshift({ nom, org: org || '—', delai });
+    document.getElementById('a-nom').value = '';
+    document.getElementById('a-org').value = '';
+    document.getElementById('a-delai').value = '';
+    renderAdmin();
+  }
+</script>
+
+</body>
+</html>
